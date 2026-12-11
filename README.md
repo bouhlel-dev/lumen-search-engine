@@ -22,9 +22,19 @@ Module: `github.com/lumen-search/lumen` — Go 1.27.4.
 
 ## Demo
 
-[Watch the MP4 demo](screenshots/demo.mp4) · [GIF preview](screenshots/demo.gif)
+https://github.com/user-attachments/assets/165041a7-5f22-4404-8db9-9284bfb94aed
+
+Console tour: faceted search with highlighting, EN/FR/JA locales, index
+creation, and cluster status.
+
+[MP4 file](screenshots/demo.mp4) · [GIF preview](screenshots/demo.gif)
+
+<details>
+<summary>Animated GIF preview</summary>
 
 ![Lumen console demo: search, facets, locales, indexes and cluster](screenshots/demo.gif)
+
+</details>
 
 ## Screenshots
 
