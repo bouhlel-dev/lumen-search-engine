@@ -1,0 +1,175 @@
+{
+  "name": "japanese-katakana",
+  "analyzer": "japanese",
+  "lang": "ja",
+  "input": "コンピュータとフランス語のデータを比較する。",
+  "tokens": [
+    {
+      "term": "コンピュータ",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "コン",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "ンピ",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "ピュ",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "ュー",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "ータ",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "こんぴゅーた",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "konpyuta",
+      "surface": "コンピュータ",
+      "reading": "こんぴゅーた",
+      "position": 0,
+      "start": 0,
+      "end": 18
+    },
+    {
+      "term": "フランス語",
+      "surface": "フランス語",
+      "reading": "ふらんすご",
+      "position": 2,
+      "start": 21,
+      "end": 36
+    },
+    {
+      "term": "フラ",
+      "surface": "フランス語",
+      "reading": "ふらんすご",
+      "position": 2,
+      "start": 21,
+      "end": 36
+    },
+    {
+      "term": "ラン",
+      "surface": "フランス語",
+      "reading": "ふらんすご",
+      "position": 2,
+      "start": 21,
+      "end": 36
+    },
+    {
+      "term": "ンス",
+      "surface": "フランス語",
+      "reading": "ふらんすご",
+      "position": 2,
+      "start": 21,
+      "end": 36
+    },
+    {
+      "term": "ス語",
+      "surface": "フランス語",
+      "reading": "ふらんすご",
+      "position": 2,
+      "start": 21,
+      "end": 36
+    },
+    {
+      "term": "ふらんすご",
+      "surface": "フランス語",
+      "reading": "ふらんすご",
+      "position": 2,
+      "start": 21,
+      "end": 36
+    },
+    {
+      "term": "furansugo",
+      "surface": "フランス語",
+      "reading": "ふらんすご",
+      "position": 2,
+      "start": 21,
+      "end": 36
+    },
+    {
+      "term": "データ",
+      "surface": "データ",
+      "reading": "でーた",
+      "position": 4,
+      "start": 39,
+      "end": 48
+    },
+    {
+      "term": "デー",
+      "surface": "データ",
+      "reading": "でーた",
+      "position": 4,
+      "start": 39,
+      "end": 48
+    },
+    {
+      "term": "ータ",
+      "surface": "データ",
+      "reading": "でーた",
+      "position": 4,
+      "start": 39,
+      "end": 48
+    },
+    {
+      "term": "でーた",
+      "surface": "データ",
+      "reading": "でーた",
+      "position": 4,
+      "start": 39,
+      "end": 48
+    },
+    {
+      "term": "deta",
+      "surface": "データ",
+      "reading": "でーた",
+      "position": 4,
+      "start": 39,
+      "end": 48
+    },
+    {
+      "term": "比較",
+      "surface": "比較",
+      "position": 6,
+      "start": 51,
+      "end": 57
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "mixed-emoji",
+  "analyzer": "auto",
+  "lang": "fr",
+  "input": "Hello 👋 world 🌍 — café naïve 🚀",
+  "tokens": [
+    {
+      "term": "hello",
+      "surface": "Hello",
+      "position": 0,
+      "start": 0,
+      "end": 5
+    },
+    {
+      "term": "world",
+      "surface": "world",
+      "position": 1,
+      "start": 11,
+      "end": 16
+    },
+    {
+      "term": "cafe",
+      "surface": "café",
+      "position": 2,
+      "start": 26,
+      "end": 31
+    },
+    {
+      "term": "naiv",
+      "surface": "naïve",
+      "position": 3,
+      "start": 32,
+      "end": 38
+    }
+  ]
+}

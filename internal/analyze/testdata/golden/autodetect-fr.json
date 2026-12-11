@@ -1,0 +1,43 @@
+{
+  "name": "autodetect-fr",
+  "analyzer": "auto",
+  "lang": "fr",
+  "input": "L'écrivain français a publié un roman à Paris.",
+  "tokens": [
+    {
+      "term": "ecrivain",
+      "surface": "écrivain",
+      "position": 1,
+      "start": 2,
+      "end": 11
+    },
+    {
+      "term": "francai",
+      "surface": "français",
+      "position": 2,
+      "start": 12,
+      "end": 21
+    },
+    {
+      "term": "publi",
+      "surface": "publié",
+      "position": 4,
+      "start": 24,
+      "end": 31
+    },
+    {
+      "term": "roman",
+      "surface": "roman",
+      "position": 6,
+      "start": 35,
+      "end": 40
+    },
+    {
+      "term": "pari",
+      "surface": "Paris",
+      "position": 8,
+      "start": 44,
+      "end": 49
+    }
+  ]
+}

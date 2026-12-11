@@ -1,0 +1,43 @@
+{
+  "name": "french-elision",
+  "analyzer": "french",
+  "lang": "fr",
+  "input": "L'homme et l'enfant d'aujourd'hui qu'il était à l'école.",
+  "tokens": [
+    {
+      "term": "homm",
+      "surface": "homme",
+      "position": 1,
+      "start": 2,
+      "end": 7
+    },
+    {
+      "term": "enfant",
+      "surface": "enfant",
+      "position": 4,
+      "start": 13,
+      "end": 19
+    },
+    {
+      "term": "aujourd'hui",
+      "surface": "aujourd'hui",
+      "position": 6,
+      "start": 22,
+      "end": 33
+    },
+    {
+      "term": "etait",
+      "surface": "était",
+      "position": 9,
+      "start": 40,
+      "end": 46
+    },
+    {
+      "term": "ecol",
+      "surface": "école",
+      "position": 12,
+      "start": 52,
+      "end": 58
+    }
+  ]
+}

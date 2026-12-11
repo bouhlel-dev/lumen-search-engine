@@ -1,0 +1,843 @@
+openapi: 3.0.3
+info:
+  title: Lumen Search API
+  version: "0.1.0"
+  description: |
+    AIP-style REST API for Lumen, a distributed multilingual (EN/FR/JA)
+    mini-Elasticsearch. Uses canonical AIP-193 error envelopes (`google.rpc.Status`
+    shaped) and standard HTTP status codes.
+servers:
+  - url: http://127.0.0.1:8080
+    description: Local coordinator REST + JSON gRPC codec
+  - url: http://127.0.0.1:19080
+    description: Local demo coordinator (ports 19080/19081)
+paths:
+  /v1:
+    get:
+      summary: API root
+      operationId: root
+      responses:
+        '200':
+          description: Service name and version
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  version:
+                    type: string
+  /v1/health:
+    get:
+      summary: Cluster health
+      operationId: health
+      responses:
+        '200':
+          description: Health status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  version:
+                    type: string
+                  node_count:
+                    type: integer
+                  index_count:
+                    type: integer
+  /v1/stats:
+    get:
+      summary: Cluster metadata state
+      operationId: stats
+      responses:
+        '200':
+          description: Cluster state (indexes, assignments, nodes, checkpoints)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    type: object
+  /v1/indexes:
+    get:
+      summary: List indexes
+      operationId: listIndexes
+      responses:
+        '200':
+          description: Index list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  indexes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IndexConfig'
+    post:
+      summary: Create an index
+      operationId: createIndex
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIndexRequest'
+      responses:
+        '200':
+          description: Created index
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateIndexResponse'
+        '400':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}:
+    get:
+      summary: Get an index
+      operationId: getIndex
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      responses:
+        '200':
+          $ref: '#/components/responses/GetIndexResponse'
+        '404':
+          $ref: '#/components/responses/AIPError'
+    delete:
+      summary: Delete an index
+      operationId: deleteIndex
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteIndexResponse'
+        '404':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}/documents:
+    post:
+      summary: Index a single document
+      operationId: indexDocument
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IndexDocumentRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/IndexDocumentResponse'
+        '400':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}/documents:bulk:
+  /v1/indexes/{name}/documents/bulk:
+    post:
+      summary: Bulk index/delete (NDJSON or {operations:[...]})
+      operationId: bulk
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      requestBody:
+        required: true
+        content:
+          application/x-ndjson:
+            schema:
+              type: string
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/BulkResponse'
+        '400':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}/documents:search:
+    post:
+      summary: Search documents (BM25/vector/hybrid)
+      operationId: search
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SearchResponse'
+        '400':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}/documents/{id}:
+    get:
+      summary: Get a document by id
+      operationId: getDocument
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+        - $ref: '#/components/parameters/DocId'
+      responses:
+        '200':
+          $ref: '#/components/responses/GetDocumentResponse'
+        '404':
+          $ref: '#/components/responses/AIPError'
+    delete:
+      summary: Delete a document by id
+      operationId: deleteDocument
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+        - $ref: '#/components/parameters/DocId'
+      responses:
+        '200':
+          $ref: '#/components/responses/DeleteDocumentResponse'
+        '404':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}/suggest:
+    get:
+      summary: Suggest completions
+      operationId: suggest
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        '200':
+          $ref: '#/components/responses/SuggestResponse'
+  /v1/indexes/{name}/autocomplete:
+    get:
+      summary: Autocomplete prefix
+      operationId: autocomplete
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+        - name: prefix
+          in: query
+          required: true
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: field
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 6 }
+      responses:
+        '200':
+          $ref: '#/components/responses/AutocompleteResponse'
+  /v1/indexes/{name}:snapshot:
+    post:
+      summary: Snapshot an index to object storage
+      description: |
+        Uploads every primary shard's segment files to the configured
+        S3-compatible bucket and writes a `manifest.json` describing the schema
+        and shard assignments.
+      operationId: snapshotIndex
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      responses:
+        '200':
+          $ref: '#/components/responses/SnapshotIndexResponse'
+        '400':
+          $ref: '#/components/responses/AIPError'
+        '404':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}:snapshots:
+    get:
+      summary: List index snapshots
+      operationId: listSnapshots
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListSnapshotsResponse'
+        '404':
+          $ref: '#/components/responses/AIPError'
+  /v1/indexes/{name}/snapshots:
+    post:
+      summary: Snapshot an index (resource-style alias)
+      operationId: snapshotIndexResource
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      responses:
+        '200':
+          $ref: '#/components/responses/SnapshotIndexResponse'
+        '400':
+          $ref: '#/components/responses/AIPError'
+    get:
+      summary: List index snapshots (resource-style alias)
+      operationId: listSnapshotsResource
+      parameters:
+        - $ref: '#/components/parameters/IndexName'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListSnapshotsResponse'
+        '404':
+          $ref: '#/components/responses/AIPError'
+
+components:
+  parameters:
+    IndexName:
+      name: name
+      in: path
+      required: true
+      schema: { type: string }
+      description: Index name
+    DocId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+      description: Document external id
+
+  responses:
+    AIPError:
+      description: AIP-193 error envelope (google.rpc.Status shaped)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AIPError'
+    GetIndexResponse:
+      description: Index config + meta
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GetIndexResponse'
+    DeleteIndexResponse:
+      description: Deletion result
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DeleteIndexResponse'
+    IndexDocumentResponse:
+      description: Indexed document result
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/IndexDocumentResponse'
+    BulkResponse:
+      description: Bulk operation result
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BulkResponse'
+    SearchResponse:
+      description: Search hits + stats + facets
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SearchResponse'
+    GetDocumentResponse:
+      description: Single document
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GetDocumentResponse'
+    DeleteDocumentResponse:
+      description: Deleted document result
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DeleteDocumentResponse'
+    SuggestResponse:
+      description: Suggestions list
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuggestResponse'
+    AutocompleteResponse:
+      description: Autocomplete suggestions list
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AutocompleteResponse'
+    SnapshotIndexResponse:
+      description: Created snapshot
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SnapshotIndexResponse'
+    ListSnapshotsResponse:
+      description: Snapshot list
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ListSnapshotsResponse'
+
+  schemas:
+    AIPError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, status]
+          properties:
+            code:
+              type: integer
+              description: Canonical error code (3=INVALID_ARGUMENT, 5=NOT_FOUND, ...)
+            message:
+              type: string
+            status:
+              type: string
+              description: Canonical status string (e.g. INVALID_ARGUMENT, NOT_FOUND)
+
+    IndexConfig:
+      type: object
+      required: [name, schema]
+      properties:
+        name:
+          type: string
+        shard_count:
+          type: integer
+          minimum: 1
+        replica_count:
+          type: integer
+          minimum: 0
+        schema:
+          $ref: '#/components/schemas/Schema'
+        aliases:
+          type: array
+          items: { type: string }
+        tenant:
+          type: string
+        create_time:
+          type: integer
+        version:
+          type: integer
+
+    Schema:
+      type: object
+      required: [fields, default_lang]
+      properties:
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/Field'
+        default_lang:
+          type: string
+        dynamic:
+          type: boolean
+        vector_dim:
+          type: integer
+          minimum: 0
+        vector_metric:
+          type: string
+          enum: [cosine, dot]
+
+    Field:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [text, keyword, int, float, bool, date, vector]
+        analyzer:
+          type: string
+        lang:
+          type: string
+        boost:
+          type: number
+        stored:
+          type: boolean
+        indexed:
+          type: boolean
+        doc_values:
+          type: boolean
+        facetable:
+          type: boolean
+        sortable:
+          type: boolean
+
+    CreateIndexRequest:
+      type: object
+      required: [index]
+      properties:
+        index:
+          $ref: '#/components/schemas/IndexConfig'
+        index_id:
+          type: string
+
+    CreateIndexResponse:
+      type: object
+      properties:
+        index:
+          $ref: '#/components/schemas/IndexConfig'
+
+    GetIndexResponse:
+      type: object
+      properties:
+        index:
+          $ref: '#/components/schemas/IndexConfig'
+        meta:
+          type: object
+
+    DeleteIndexResponse:
+      type: object
+      properties:
+        name:
+          type: string
+        deleted:
+          type: boolean
+
+    Document:
+      type: object
+      required: [id, fields]
+      properties:
+        id:
+          type: string
+        fields:
+          type: object
+        tenant:
+          type: string
+        lang:
+          type: string
+        timestamp:
+          type: integer
+        popularity:
+          type: number
+        vector:
+          type: array
+          items: { type: number }
+
+    IndexDocumentRequest:
+      type: object
+      required: [index, document]
+      properties:
+        index:
+          type: string
+        document:
+          $ref: '#/components/schemas/Document'
+
+    IndexDocumentResponse:
+      type: object
+      properties:
+        index:
+          type: string
+        id:
+          type: string
+        seq_no:
+          type: integer
+          format: uint64
+        shard_id:
+          type: integer
+
+    BulkOperation:
+      type: object
+      properties:
+        index:
+          $ref: '#/components/schemas/Document'
+        delete:
+          type: string
+
+    BulkRequest:
+      type: object
+      required: [index, operations]
+      properties:
+        index:
+          type: string
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkOperation'
+
+    BulkError:
+      type: object
+      properties:
+        position:
+          type: integer
+        id:
+          type: string
+        message:
+          type: string
+
+    BulkResponse:
+      type: object
+      properties:
+        index:
+          type: string
+        indexed:
+          type: integer
+        deleted:
+          type: integer
+        failed:
+          type: integer
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkError'
+
+    SearchRequest:
+      type: object
+      required: [index]
+      properties:
+        index:
+          type: string
+        query:
+          type: string
+        size:
+          type: integer
+        from:
+          type: integer
+        mode:
+          type: string
+          enum: [bm25, vector, hybrid]
+        lang:
+          type: string
+        params:
+          type: object
+
+    SearchResponse:
+      type: object
+      properties:
+        result:
+          $ref: '#/components/schemas/CoreSearchResponse'
+
+    CoreSearchResponse:
+      type: object
+      properties:
+        hits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hit'
+        facets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Facet'
+        stats:
+          $ref: '#/components/schemas/SearchStats'
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+        query_id:
+          type: string
+        mode:
+          type: string
+        tokens:
+          type: array
+          items:
+            $ref: '#/components/schemas/TokenInfo'
+
+    Hit:
+      type: object
+      properties:
+        id:
+          type: string
+        score:
+          type: number
+        source:
+          type: object
+        highlight:
+          type: object
+        explanation:
+          $ref: '#/components/schemas/Explanation'
+        lang:
+          type: string
+
+    Explanation:
+      type: object
+      properties:
+        value:
+          type: number
+        description:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/Explanation'
+
+    Facet:
+      type: object
+      properties:
+        field:
+          type: string
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetBucket'
+        stats:
+          $ref: '#/components/schemas/FacetStats'
+
+    FacetBucket:
+      type: object
+      properties:
+        key:
+          type: string
+        count:
+          type: integer
+        selected:
+          type: boolean
+
+    FacetStats:
+      type: object
+      properties:
+        min:
+          type: number
+        max:
+          type: number
+        avg:
+          type: number
+        sum:
+          type: number
+        count:
+          type: integer
+
+    SearchStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        max_score:
+          type: number
+        took_ms:
+          type: integer
+        shards:
+          $ref: '#/components/schemas/ShardStats'
+
+    ShardStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        successful:
+          type: integer
+        failed:
+          type: integer
+        failures:
+          type: array
+          items: { type: string }
+
+    Suggestion:
+      type: object
+      properties:
+        text:
+          type: string
+        score:
+          type: number
+        kind:
+          type: string
+
+    TokenInfo:
+      type: object
+      properties:
+        term:
+          type: string
+        surface:
+          type: string
+        reading:
+          type: string
+        position:
+          type: integer
+        start:
+          type: integer
+        end:
+          type: integer
+
+    SuggestRequest:
+      type: object
+      required: [index, query]
+      properties:
+        index:
+          type: string
+        query:
+          type: string
+        limit:
+          type: integer
+
+    SuggestResponse:
+      type: object
+      properties:
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+
+    AutocompleteRequest:
+      type: object
+      required: [index, prefix]
+      properties:
+        index:
+          type: string
+        prefix:
+          type: string
+        field:
+          type: string
+        limit:
+          type: integer
+
+    AutocompleteResponse:
+      type: object
+      properties:
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+
+    HealthRequest:
+      type: object
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        version:
+          type: string
+        node_count:
+          type: integer
+        index_count:
+          type: integer
+
+    StatsRequest:
+      type: object
+
+    StatsResponse:
+      type: object
+      properties:
+        state:
+          type: object
+
+    IndexSnapshot:
+      type: object
+      properties:
+        index:
+          type: string
+        bucket:
+          type: string
+        prefix:
+          type: string
+        shards:
+          type: integer
+        files:
+          type: integer
+        bytes:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+
+    SnapshotIndexResponse:
+      type: object
+      properties:
+        snapshot:
+          $ref: '#/components/schemas/IndexSnapshot'
+
+    ListSnapshotsResponse:
+      type: object
+      properties:
+        snapshots:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndexSnapshot'

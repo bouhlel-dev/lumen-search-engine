@@ -1,0 +1,50 @@
+{
+  "name": "english-stemming",
+  "analyzer": "english",
+  "lang": "en",
+  "input": "relational conditional rational valenci digitizer conformabli",
+  "tokens": [
+    {
+      "term": "relat",
+      "surface": "relational",
+      "position": 0,
+      "start": 0,
+      "end": 10
+    },
+    {
+      "term": "condit",
+      "surface": "conditional",
+      "position": 1,
+      "start": 11,
+      "end": 22
+    },
+    {
+      "term": "ration",
+      "surface": "rational",
+      "position": 2,
+      "start": 23,
+      "end": 31
+    },
+    {
+      "term": "valenc",
+      "surface": "valenci",
+      "position": 3,
+      "start": 32,
+      "end": 39
+    },
+    {
+      "term": "digit",
+      "surface": "digitizer",
+      "position": 4,
+      "start": 40,
+      "end": 49
+    },
+    {
+      "term": "conform",
+      "surface": "conformabli",
+      "position": 5,
+      "start": 50,
+      "end": 61
+    }
+  ]
+}

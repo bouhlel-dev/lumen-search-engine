@@ -1,0 +1,15 @@
+{
+  "name": "japanese-bigram",
+  "analyzer": "japanese_bigram",
+  "lang": "ja",
+  "input": "東京都で検索エンジン",
+  "tokens": [
+    {
+      "term": "東京都て検索エンシン",
+      "surface": "東京都で検索エンジン",
+      "position": 0,
+      "start": 0,
+      "end": 30
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+name: Lumen CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  GO_VERSION: "1.27.4"
+  NODE_VERSION: "24"
+
+jobs:
+  go:
+    name: Go build + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
+
+      - name: Go build
+        run: go build ./...
+
+      - name: Go vet
+        run: go vet ./...
+
+      - name: Go tests
+        run: go test ./... -count=1
+
+  console:
+    name: Console build + lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: console/package-lock.json
+
+      - name: Install console deps
+        working-directory: console
+        run: npm ci
+
+      - name: Typecheck + build
+        working-directory: console
+        run: npm run build
+
+  e2e:
+    name: Playwright E2E + axe
+    runs-on: ubuntu-latest
+    needs: [go, console]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Build lumen binary
+        run: go build -o lumen ./cmd/lumen
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: console/package-lock.json
+
+      - name: Install console deps
+        working-directory: console
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Start lumen coordinator
+        run: |
+          nohup ./lumen coordinator --data-dir /tmp/lumen-ci --http 127.0.0.1:19080 --grpc 127.0.0.1:19081 --meta raft --raft-id lumen-ci >/tmp/lumen-ci.log 2>&1 &
+          # give it a moment to bind
+          sleep 3
+
+      - name: Seed demo index
+        run: |
+          curl -sf -X POST http://127.0.0.1:19080/v1/indexes -H 'Content-Type: application/json' --data-binary @seed/index.json >/dev/null
+          curl -sf -X POST http://127.0.0.1:19080/v1/indexes/wikipedia/documents:bulk -H 'Content-Type: application/x-ndjson' --data-binary @seed/bulk.ndjson >/dev/null
+          echo "seed done"
+
+      - name: Start Vite dev server
+        working-directory: console
+        run: |
+          nohup env LUMEN_API=http://127.0.0.1:19080 npm run dev >/tmp/vite.log 2>&1 &
+          sleep 5
+
+      - name: Run Playwright E2E
+        working-directory: console
+        run: npx playwright test e2e/lumen.spec.ts
+
+      - name: Run axe accessibility
+        working-directory: console
+        run: npx playwright test e2e/a11y.spec.ts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: console/playwright-report/
+
+  eval:
+    name: Relevance eval gate
+    runs-on: ubuntu-latest
+    needs: [go]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Build lumen binary
+        run: go build -o lumen ./cmd/lumen
+
+      - name: Start lumen coordinator
+        run: |
+          nohup ./lumen coordinator --data-dir /tmp/lumen-eval --http 127.0.0.1:19080 --grpc 127.0.0.1:19081 --meta raft --raft-id lumen-eval >/tmp/lumen-eval.log 2>&1 &
+          sleep 3
+
+      - name: Run eval against baseline gate
+        run: go run ./eval --base http://127.0.0.1:19080
+
+  openapi:
+    name: OpenAPI AIP lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate OpenAPI spec
+        run: |
+          if command -v spectral >/dev/null 2>&1; then
+            spectral lint openapi.yaml
+          else
+            echo "spectral not installed; validating YAML parses"
+            python3 -c "import yaml,sys; yaml.safe_load(open('openapi.yaml')); print('openapi.yaml parses OK')"
+          fi

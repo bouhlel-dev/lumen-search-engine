@@ -1,0 +1,144 @@
+{
+  "name": "japanese-compound",
+  "analyzer": "japanese",
+  "lang": "ja",
+  "input": "東京で検索エンジンを研究しています。",
+  "tokens": [
+    {
+      "term": "東京",
+      "surface": "東京",
+      "reading": "とうきょう",
+      "position": 0,
+      "start": 0,
+      "end": 6
+    },
+    {
+      "term": "とうきょう",
+      "surface": "東京",
+      "reading": "とうきょう",
+      "position": 0,
+      "start": 0,
+      "end": 6
+    },
+    {
+      "term": "tokyo",
+      "surface": "東京",
+      "reading": "とうきょう",
+      "position": 0,
+      "start": 0,
+      "end": 6
+    },
+    {
+      "term": "検索エンジン",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "検索",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "索エ",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "エン",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "ンジ",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "ジン",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "けんさくえんじん",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "kensakuenjin",
+      "surface": "検索エンジン",
+      "reading": "けんさくえんじん",
+      "position": 2,
+      "start": 9,
+      "end": 27
+    },
+    {
+      "term": "研究",
+      "surface": "研究",
+      "reading": "けんきゅう",
+      "position": 4,
+      "start": 30,
+      "end": 36
+    },
+    {
+      "term": "けんきゅう",
+      "surface": "研究",
+      "reading": "けんきゅう",
+      "position": 4,
+      "start": 30,
+      "end": 36
+    },
+    {
+      "term": "kenkyu",
+      "surface": "研究",
+      "reading": "けんきゅう",
+      "position": 4,
+      "start": 30,
+      "end": 36
+    },
+    {
+      "term": "し",
+      "surface": "し",
+      "reading": "し",
+      "position": 5,
+      "start": 36,
+      "end": 39
+    },
+    {
+      "term": "て",
+      "surface": "て",
+      "reading": "て",
+      "position": 6,
+      "start": 39,
+      "end": 42
+    },
+    {
+      "term": "い",
+      "surface": "い",
+      "reading": "い",
+      "position": 7,
+      "start": 42,
+      "end": 45
+    }
+  ]
+}

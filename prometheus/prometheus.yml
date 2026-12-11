@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "lumen-coordinator"
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["coordinator:8080"]
+    # NOTE: /metrics is not yet instrumented in the Go service; this target
+    # shows DOWN in Prometheus until the metrics endpoint is added.

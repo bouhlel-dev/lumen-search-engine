@@ -1,0 +1,19 @@
+{
+  "name": "wikipedia",
+  "shard_count": 3,
+  "replica_count": 1,
+  "schema": {
+    "fields": [
+      { "name": "title", "type": "text", "analyzer": "auto", "boost": 3 },
+      { "name": "body", "type": "text", "analyzer": "auto" },
+      { "name": "url", "type": "keyword", "facetable": true, "sortable": true },
+      { "name": "lang", "type": "keyword", "facetable": true, "sortable": true },
+      { "name": "category", "type": "keyword", "facetable": true, "sortable": true },
+      { "name": "timestamp", "type": "date", "sortable": true },
+      { "name": "popularity", "type": "float", "sortable": true }
+    ],
+    "default_lang": "en",
+    "vector_dim": 8,
+    "vector_metric": "cosine"
+  }
+}

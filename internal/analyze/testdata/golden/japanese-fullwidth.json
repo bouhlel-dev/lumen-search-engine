@@ -1,0 +1,54 @@
+{
+  "name": "japanese-fullwidth",
+  "analyzer": "japanese",
+  "lang": "ja",
+  "input": "ﾃｽﾄ　ＡＢＣ　１２３",
+  "tokens": [
+    {
+      "term": "テスト",
+      "surface": "ﾃｽﾄ",
+      "reading": "ﾃｽﾄ",
+      "position": 0,
+      "start": 0,
+      "end": 9
+    },
+    {
+      "term": "テス",
+      "surface": "ﾃｽﾄ",
+      "reading": "ﾃｽﾄ",
+      "position": 0,
+      "start": 0,
+      "end": 9
+    },
+    {
+      "term": "スト",
+      "surface": "ﾃｽﾄ",
+      "reading": "ﾃｽﾄ",
+      "position": 0,
+      "start": 0,
+      "end": 9
+    },
+    {
+      "term": "ﾃｽﾄ",
+      "surface": "ﾃｽﾄ",
+      "reading": "ﾃｽﾄ",
+      "position": 0,
+      "start": 0,
+      "end": 9
+    },
+    {
+      "term": "abc",
+      "surface": "ＡＢＣ",
+      "position": 1,
+      "start": 12,
+      "end": 21
+    },
+    {
+      "term": "123",
+      "surface": "１２３",
+      "position": 2,
+      "start": 24,
+      "end": 33
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "french-accents",
+  "analyzer": "french",
+  "lang": "fr",
+  "input": "Les élèves étudiaient les mathématiques appliquées à Paris.",
+  "tokens": [
+    {
+      "term": "elev",
+      "surface": "élèves",
+      "position": 1,
+      "start": 4,
+      "end": 12
+    },
+    {
+      "term": "etudiaient",
+      "surface": "étudiaient",
+      "position": 2,
+      "start": 13,
+      "end": 24
+    },
+    {
+      "term": "mathemat",
+      "surface": "mathématiques",
+      "position": 4,
+      "start": 29,
+      "end": 43
+    },
+    {
+      "term": "applique",
+      "surface": "appliquées",
+      "position": 5,
+      "start": 44,
+      "end": 55
+    },
+    {
+      "term": "pari",
+      "surface": "Paris",
+      "position": 7,
+      "start": 59,
+      "end": 64
+    }
+  ]
+}

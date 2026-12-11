@@ -1,0 +1,114 @@
+services:
+  coordinator:
+    build: .
+    image: lumen-coordinator:dev
+    command:
+      - coordinator
+      - --data-dir=/data
+      - --http=0.0.0.0:8080
+      - --grpc=0.0.0.0:8081
+      - --nodes=5
+      - --meta=raft
+      - --raft-id=lumen-0
+    environment:
+      LUMEN_OTLP_ENDPOINT: ${LUMEN_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
+      LUMEN_S3_ENDPOINT: minio:9000
+      LUMEN_S3_BUCKET: lumen-snapshots
+      LUMEN_S3_ACCESS_KEY: ${MINIO_USER:-lumen}
+      LUMEN_S3_SECRET_KEY: ${MINIO_PASSWORD:-lumen-secret}
+    depends_on:
+      minio:
+        condition: service_healthy
+    volumes:
+      - lumen-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  gateway:
+    build: .
+    image: lumen-gateway:dev
+    command:
+      - gateway
+      - --http=0.0.0.0:8080
+      - --coordinator=coordinator:8081
+      - --console-dir=/console
+    depends_on:
+      coordinator:
+        condition: service_healthy
+    environment:
+      LUMEN_OTLP_ENDPOINT: ${LUMEN_OTLP_ENDPOINT:-http://otel-collector:4318/v1/traces}
+    ports:
+      - "${LUMEN_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.110.0
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "${OTLP_GRPC_PORT:-4317}:4317"
+      - "${OTLP_HTTP_PORT:-4318}:4318"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.2
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=6h
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  minio:
+    image: bitnamilegacy/minio:latest
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-lumen}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-lumen-secret}
+      MINIO_DEFAULT_BUCKETS: lumen-snapshots
+    volumes:
+      - minio-data:/data
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  lumen-data:
+  prometheus-data:
+  grafana-data:
+  minio-data:
