@@ -24,9 +24,19 @@ Module : `github.com/lumen-search/lumen` — Go 1.27.4.
 
 ## Visite de la console
 
+https://github.com/user-attachments/assets/45c3a3b7-8d3c-410d-86b7-546a12e92771
+
+Visite : recherche à facettes avec surlignage, locales EN/FR/JA, création
+d'index et état du cluster.
+
+[Version MP4](screenshots/demo.mp4) · [Aperçu GIF](screenshots/demo.gif) · [Galerie de captures (EN)](README.md#screenshots)
+
+<details>
+<summary>Aperçu GIF animé</summary>
+
 ![Visite de la console Lumen : recherche, facettes, locales EN/FR, index, cluster](screenshots/demo.gif)
 
-[Version MP4](screenshots/demo.mp4) · [Galerie de captures (EN)](README.md#screenshots)
+</details>
 
 ## Démarrage rapide (local)
 

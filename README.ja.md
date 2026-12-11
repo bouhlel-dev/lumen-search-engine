@@ -25,9 +25,19 @@ Lucene/Tantivy/Elasticsearch はエンジンに組み込まれていません（
 
 ## コンソールツアー
 
+https://github.com/user-attachments/assets/45c3a3b7-8d3c-410d-86b7-546a12e92771
+
+ファセット検索とハイライト、EN/FR/JA ロケール、インデックス作成、
+クラスタ状態のツアーです。
+
+[MP4 版](screenshots/demo.mp4) · [GIF プレビュー](screenshots/demo.gif) · [スクリーンショットギャラリー (EN)](README.md#screenshots)
+
+<details>
+<summary>アニメーション GIF プレビュー</summary>
+
 ![Lumen コンソールツアー: 検索、ファセット、EN/FR ロケール、インデックス、クラスタ](screenshots/demo.gif)
 
-[MP4 版](screenshots/demo.mp4) · [スクリーンショットギャラリー (EN)](README.md#screenshots)
+</details>
 
 ## クイックスタート (ローカル)
 

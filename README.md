@@ -22,7 +22,7 @@ Module: `github.com/lumen-search/lumen` — Go 1.27.4.
 
 ## Demo
 
-https://github.com/user-attachments/assets/165041a7-5f22-4404-8db9-9284bfb94aed
+https://github.com/user-attachments/assets/45c3a3b7-8d3c-410d-86b7-546a12e92771
 
 Console tour: faceted search with highlighting, EN/FR/JA locales, index
 creation, and cluster status.
