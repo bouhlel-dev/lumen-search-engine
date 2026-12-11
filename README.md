@@ -22,6 +22,8 @@ Module: `github.com/lumen-search/lumen` — Go 1.27.4.
 
 ## Demo
 
+<video src="https://raw.githubusercontent.com/bouhlel-dev/lumen-search-engine/main/screenshots/demo.mp4" controls muted loop playsinline width="100%"></video>
+
 [Watch the MP4 demo](screenshots/demo.mp4) · [GIF preview](screenshots/demo.gif)
 
 ![Lumen console demo: search, facets, locales, indexes and cluster](screenshots/demo.gif)
